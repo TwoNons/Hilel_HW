@@ -1,0 +1,5 @@
+"DESCRIPTION","DURATION IN MS","NAME","PARENT SUITE","START TIME","STATUS","STOP TIME","SUB SUITE","SUITE","TEST CLASS","TEST METHOD"
+"","58","test_category_insert_select_update_delete","tests","2026-12-16","passed","2026-12-16","","test_database","",""
+"","79","test_product_insert_select_update_delete","tests","2026-12-16","passed","2026-12-16","","test_database","",""
+"","7","test_database_connection","tests","2026-12-16","passed","2026-12-16","","test_database","",""
+"","15","test_select_returns_existing_seed_data","tests","2026-12-16","passed","2026-12-16","","test_database","",""
