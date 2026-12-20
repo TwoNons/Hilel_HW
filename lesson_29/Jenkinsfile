@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -10,7 +11,7 @@ pipeline {
         DB_PORT = '5432'
         DB_NAME = 'ht_sql_docker'
         DB_USER = 'postgres'
-        DB_PASSWORD = 'password'
+        DB_PASSWORD = 'postgres123'
     }
 
     stages {
@@ -18,10 +19,9 @@ pipeline {
             steps {
                 dir('lesson_29') {
                     sh '''
-                        mkdir -p reports
-                        .venv-jenkins/bin/python -m pytest -v \
-                            --junitxml=reports/junit.xml \
-                            --alluredir=allure-results
+                        python3 -m venv .venv-jenkins
+                        .venv-jenkins/bin/pip install --upgrade pip
+                        .venv-jenkins/bin/pip install -r requirements.txt
                     '''
                 }
             }
@@ -31,10 +31,10 @@ pipeline {
             steps {
                 dir('lesson_29') {
                     sh '''
-                       mkdir -p reports
-                       .venv-jenkins/bin/python -m pytest -v \
-                           --junitxml=reports/junit.xml \
-                           --alluredir=allure-results
+                        mkdir -p reports
+                        .venv-jenkins/bin/python -m pytest -v \
+                            --junitxml=reports/junit.xml \
+                            --alluredir=allure-results
                     '''
                 }
             }
