@@ -31,7 +31,9 @@ pipeline {
             steps {
                 dir('lesson_29') {
                     sh '''
-                        mkdir -p reports
+                        rm -rf allure-results
+                        mkdir -p allure-results reports
+
                         .venv-jenkins/bin/python -m pytest -v \
                             --junitxml=reports/junit.xml \
                             --alluredir=allure-results
@@ -43,6 +45,24 @@ pipeline {
 
     post {
         always {
+            sh '''
+                RESULTS_DIR="$WORKSPACE/lesson_29/allure-results"
+                REPORT_DIR="$WORKSPACE/lesson_29/allure-report"
+
+                if [ -d "$RESULTS_DIR" ] && [ "$(find "$RESULTS_DIR" -type f | wc -l)" -gt 0 ]; then
+                    docker run --rm \
+                        --user "$(id -u):$(id -g)" \
+                        -v jenkins_home:/var/jenkins_home \
+                        --entrypoint allure2 \
+                        stden/allure:latest \
+                        generate "$RESULTS_DIR" \
+                        -o "$REPORT_DIR" \
+                        --clean
+                else
+                    echo "Allure results not found. Report generation skipped."
+                fi
+            '''
+
             junit testResults: 'lesson_29/reports/junit.xml',
                   allowEmptyResults: true
         }
