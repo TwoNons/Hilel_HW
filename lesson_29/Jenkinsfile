@@ -1,0 +1,50 @@
+pipeline {
+    agent any
+
+    triggers {
+        pollSCM('H/2 * * * *')
+    }
+
+    environment {
+        DB_HOST = 'products-db'
+        DB_PORT = '5432'
+        DB_NAME = 'ht_sql_docker'
+        DB_USER = 'postgres'
+        DB_PASSWORD = 'password'
+    }
+
+    stages {
+        stage('Install dependencies') {
+            steps {
+                dir('lesson_29') {
+                    sh '''
+                        mkdir -p reports
+                        .venv-jenkins/bin/python -m pytest -v \
+                            --junitxml=reports/junit.xml \
+                            --alluredir=allure-results
+                    '''
+                }
+            }
+        }
+
+        stage('Run tests') {
+            steps {
+                dir('lesson_29') {
+                    sh '''
+                       mkdir -p reports
+                       .venv-jenkins/bin/python -m pytest -v \
+                           --junitxml=reports/junit.xml \
+                           --alluredir=allure-results
+                    '''
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            junit testResults: 'lesson_29/reports/junit.xml',
+                  allowEmptyResults: true
+        }
+    }
+}
