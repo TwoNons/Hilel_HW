@@ -1,4 +1,4 @@
-
+```groovy
 pipeline {
     agent any
 
@@ -65,6 +65,16 @@ pipeline {
 
             junit testResults: 'lesson_29/reports/junit.xml',
                   allowEmptyResults: true
+
+            publishHTML(target: [
+                reportDir: 'lesson_29/allure-report',
+                reportFiles: 'index.html',
+                reportName: 'Allure Report',
+                keepAll: true,
+                alwaysLinkToLastBuild: true,
+                allowMissing: true
+            ])
         }
     }
 }
+```
