@@ -73,6 +73,20 @@ pipeline {
                 alwaysLinkToLastBuild: true,
                 allowMissing: true
             ])
+
+            emailext(
+                to: 'dinisus99@gmail.com',
+                subject: "[Jenkins] ${env.JOB_NAME} #${env.BUILD_NUMBER} - ${currentBuild.currentResult}",
+                mimeType: 'text/html',
+                body: """
+                    <h2>Jenkins Pipeline завершён</h2>
+                    <p><b>Проект:</b> ${env.JOB_NAME}</p>
+                    <p><b>Сборка:</b> #${env.BUILD_NUMBER}</p>
+                    <p><b>Результат:</b> ${currentBuild.currentResult}</p>
+                    <p><a href="${env.BUILD_URL}testReport/">Посмотреть результаты тестов</a></p>
+                    <p><a href="${env.BUILD_URL}">Открыть сборку Jenkins</a></p>
+                """
+            )
         }
     }
 }
