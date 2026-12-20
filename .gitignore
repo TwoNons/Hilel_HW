@@ -1,0 +1,25 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Pytest
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+
+# Environment variables
+.env
+
+# IDE
+.idea/
+
+# Jenkins
+lesson_29/.venv-jenkins/
+
+# Test reports
+lesson_29/allure-results/
+lesson_29/allure-report/
+lesson_29/reports/

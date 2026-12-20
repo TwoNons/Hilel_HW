@@ -1,0 +1,92 @@
+pipeline {
+    agent any
+
+    triggers {
+        pollSCM('H/2 * * * *')
+    }
+
+    environment {
+        DB_HOST = 'products-db'
+        DB_PORT = '5432'
+        DB_NAME = 'ht_sql_docker'
+        DB_USER = 'postgres'
+        DB_PASSWORD = 'postgres123'
+    }
+
+    stages {
+        stage('Install dependencies') {
+            steps {
+                dir('lesson_29') {
+                    sh '''
+                        python3 -m venv .venv-jenkins
+                        .venv-jenkins/bin/pip install --upgrade pip
+                        .venv-jenkins/bin/pip install -r requirements.txt
+                    '''
+                }
+            }
+        }
+
+        stage('Run tests') {
+            steps {
+                dir('lesson_29') {
+                    sh '''
+                        rm -rf allure-results
+                        mkdir -p allure-results reports
+
+                        .venv-jenkins/bin/python -m pytest -v \
+                            --junitxml=reports/junit.xml \
+                            --alluredir=allure-results
+                    '''
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            sh '''
+                RESULTS_DIR="$WORKSPACE/lesson_29/allure-results"
+                REPORT_DIR="$WORKSPACE/lesson_29/allure-report"
+
+                if [ -d "$RESULTS_DIR" ] && [ "$(find "$RESULTS_DIR" -type f | wc -l)" -gt 0 ]; then
+                    docker run --rm \
+                        --user "$(id -u):$(id -g)" \
+                        -v jenkins_home:/var/jenkins_home \
+                        --entrypoint allure2 \
+                        stden/allure:latest \
+                        generate "$RESULTS_DIR" \
+                        -o "$REPORT_DIR" \
+                        --clean
+                else
+                    echo "Allure results not found. Report generation skipped."
+                fi
+            '''
+
+            junit testResults: 'lesson_29/reports/junit.xml',
+                  allowEmptyResults: true
+
+            publishHTML(target: [
+                reportDir: 'lesson_29/allure-report',
+                reportFiles: 'index.html',
+                reportName: 'Allure Report',
+                keepAll: true,
+                alwaysLinkToLastBuild: true,
+                allowMissing: true
+            ])
+
+            emailext(
+                to: 'dinisus99@gmail.com',
+                subject: "[Jenkins] ${env.JOB_NAME} #${env.BUILD_NUMBER} - ${currentBuild.currentResult}",
+                mimeType: 'text/html',
+                body: """
+                    <h2>Jenkins Pipeline завершён</h2>
+                    <p><b>Проект:</b> ${env.JOB_NAME}</p>
+                    <p><b>Сборка:</b> #${env.BUILD_NUMBER}</p>
+                    <p><b>Результат:</b> ${currentBuild.currentResult}</p>
+                    <p><a href="${env.BUILD_URL}testReport/">Посмотреть результаты тестов</a></p>
+                    <p><a href="${env.BUILD_URL}">Открыть сборку Jenkins</a></p>
+                """
+            )
+        }
+    }
+}
